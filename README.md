@@ -9,7 +9,12 @@ behaviour, configuration keys and limitations.
 
 ## Install
 
-Plugins > Add plugin > install the local directory containing this package.
+```
+git clone https://github.com/KaelLee335/dsh-agent-eval.git
+```
+
+Then in DeepSeek Harness: Plugins > Add plugin > install the directory
+containing this package.
 
 ## Use
 

@@ -1,7 +1,6 @@
 {
   "name": "dsh-agent-eval",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
   "description": "Export a DeepSeek Harness session as an agent-evaluation benchmark case and trace, and score the current run deterministically.",
   "keywords": [
@@ -14,6 +13,10 @@
     "trace"
   ],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KaelLee335/dsh-agent-eval.git"
+  },
   "exports": {
     ".": "./index.js",
     "./export": "./export.js",
