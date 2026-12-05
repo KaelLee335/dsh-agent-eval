@@ -1,0 +1,46 @@
+{
+  "name": "dsh-agent-eval",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Export a DeepSeek Harness session as an agent-evaluation benchmark case and trace, and score the current run deterministically.",
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "plugin",
+    "agent",
+    "evaluation",
+    "benchmark",
+    "trace"
+  ],
+  "license": "MIT",
+  "exports": {
+    ".": "./index.js",
+    "./export": "./export.js",
+    "./score": "./score.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "export.js",
+    "score.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "docs",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "node": "^22.19 || >=24",
+    "dsh": "^0.2.2-rc.5"
+  }
+}

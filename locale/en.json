@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Agent eval bridge",
+    "description": "Exports a session as a benchmark case and trace for an agent-evaluation platform, and scores the current run with deterministic checks. Use /eval to set a rubric, capture a passing run, score, or export.",
+    "detail": "docs/DETAIL.md"
+  }
+}

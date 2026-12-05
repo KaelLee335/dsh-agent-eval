@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Agent 评测桥接",
+    "description": "把会话导出为 Agent 评测平台可直接加载的用例与 trace，并对当前运行做确定性打分。用 /eval 设置 rubric、捕获基准运行、打分或导出。",
+    "detail": "docs/DETAIL.md"
+  }
+}

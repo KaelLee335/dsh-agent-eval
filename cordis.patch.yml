@@ -1,0 +1,11 @@
+- insert:
+    - id: agent-eval
+      name: dsh-agent-eval
+      config:
+        autoScore: false
+        steer: false
+        scope: last-user-message
+        taskFamily: tool_selection
+        split: dev
+        agentId: dsh
+        caseIdPrefix: dsh
