@@ -6,13 +6,21 @@ import { apply } from '../index.js'
 /**
  * Minimal stand-in for the DSH plugin context: enough of `effect`, `inject`,
  * `on`, `get` and `logger` for `apply` to register everything it registers.
+ *
+ * `tools` is deliberately absent from the root context and only reachable
+ * through `inject(['tools'], ...)`, which is how the real harness behaves:
+ * at `apply` time the service is not mounted yet.
  */
-function makeContext() {
+function makeContext({ toolsAvailable = true } = {}) {
   const effects = []
   const injected = []
   const handlers = new Map()
   const commands = []
   const tools = []
+
+  const toolService = toolsAvailable
+    ? { register: (tool) => { tools.push(tool); return () => {} } }
+    : undefined
 
   const ctx = {
     effects,
@@ -31,13 +39,25 @@ function makeContext() {
       return () => handlers.delete(type)
     },
     get(name) {
-      if (name === 'tools') return { register: (tool) => tools.push(tool) }
+      // The root context has no `tools`; only an injected child does.
       if (name === 'dshHomePath') return (scope, file) => `/tmp/${scope}/${file}`
       return undefined
     },
     inject(deps, fn) {
       injected.push(deps)
-      fn({ commands: { register: (command) => commands.push(command) } })
+      const child = {
+        get(name) {
+          if (name === 'tools') return toolService
+          return ctx.get(name)
+        },
+        effect: ctx.effect,
+        logger: ctx.logger,
+      }
+      if (deps.includes('commands')) {
+        fn({ ...child, commands: { register: (command) => commands.push(command) } })
+      } else {
+        fn(child)
+      }
     },
   }
   return ctx
@@ -84,12 +104,20 @@ test('apply registers the command, the tool and every effect', () => {
   assert.equal(ctx.commands[0].name, 'eval')
   assert.equal(ctx.tools.length, 1)
   assert.equal(ctx.tools[0].name, 'eval_report')
-  assert.deepEqual(ctx.injected, [['commands']])
+  // The tool service arrives through inject, never through the root ctx.get.
+  assert.deepEqual(ctx.injected, [['tools'], ['commands']])
   // session cleanup, auto scoring, turn gate, eval_report tool
   assert.equal(ctx.effects.length, 4)
   assert.ok(ctx.handlers.has('session/event'))
   assert.ok(ctx.handlers.has('agent/turn-stopping'))
   assert.ok(ctx.handlers.has('session/disposed'))
+})
+
+test('a composition without a tool service still registers the command', () => {
+  const ctx = makeContext({ toolsAvailable: false })
+  apply(ctx, {})
+  assert.equal(ctx.commands.length, 1)
+  assert.equal(ctx.tools.length, 0)
 })
 
 test('the config argument decides whether a turn is auto-scored', async () => {

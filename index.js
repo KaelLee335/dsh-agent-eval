@@ -274,8 +274,13 @@ export function apply(ctx, rawConfig) {
 
   /* ---------------- tool ---------------- */
 
-  ctx.effect(() => {
-    const tools = typeof ctx.get === 'function' ? ctx.get('tools') : undefined
+  /**
+   * Build `eval_report`. `tools` must come from an injected child context:
+   * at `apply` time the service is not mounted yet, so `ctx.get('tools')`
+   * returns undefined and the tool would silently never register.
+   */
+  const registerTool = (toolCtx) => {
+    const tools = typeof toolCtx.get === 'function' ? toolCtx.get('tools') : undefined
     if (tools === undefined || typeof tools.register !== 'function') {
       log('warn', 'agent-eval: tool service is unavailable; eval_report was not registered')
       return undefined
@@ -347,12 +352,22 @@ export function apply(ctx, rawConfig) {
       },
     }
     try {
-      return tools.register(tool)
+      return ctx.effect(() => tools.register(tool), 'agent-eval: eval_report tool')
     } catch (error) {
       log('error', 'agent-eval: could not register eval_report', error)
       return undefined
     }
-  }, 'agent-eval: eval_report tool')
+  }
+
+  if (typeof ctx.inject === 'function') {
+    try {
+      ctx.inject(['tools'], registerTool)
+    } catch (error) {
+      log('error', 'agent-eval: could not inject the tool service', error)
+    }
+  } else {
+    registerTool(ctx)
+  }
 
   /* ---------------- command ---------------- */
 
