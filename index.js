@@ -29,7 +29,7 @@ import { scoreCase, formatVerdict } from './score.js'
 
 export const inject = []
 
-const DEFAULT_CONFIG = {
+export const DEFAULT_CONFIG = {
   /** Score at the end of every turn and remember the verdict. */
   autoScore: false,
   /** Push failed checks back to the agent before it ends the turn. */
@@ -46,16 +46,29 @@ const DEFAULT_CONFIG = {
   caseIdPrefix: 'dsh',
 }
 
-const MAX_TRACKED_SESSIONS = 200
+const SCOPES = ['last-user-message', 'session']
 
-function readConfig(ctx, defaults) {
-  let config = { ...defaults }
-  try {
-    const row = ctx.get?.('config')
-    if (row !== undefined && row !== null && typeof row === 'object') config = { ...config, ...row }
-  } catch { /* keep defaults */ }
+/**
+ * Keep only values the plugin knows how to use.
+ *
+ * DSH passes the row's config as `apply`'s second argument. A wrong value must
+ * not silently change behaviour, so an unusable key falls back to its default
+ * rather than reaching the scorer.
+ */
+export function sanitizeConfig(raw) {
+  const input = raw !== null && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}
+  const config = { ...DEFAULT_CONFIG }
+  for (const key of ['autoScore', 'steer']) {
+    if (typeof input[key] === 'boolean') config[key] = input[key]
+  }
+  if (SCOPES.includes(input.scope)) config.scope = input.scope
+  for (const key of ['taskFamily', 'split', 'agentId', 'caseIdPrefix']) {
+    if (typeof input[key] === 'string' && input[key].trim() !== '') config[key] = input[key]
+  }
   return config
 }
+
+const MAX_TRACKED_SESSIONS = 200
 
 function trimMap(map) {
   while (map.size > MAX_TRACKED_SESSIONS) map.delete(map.keys().next().value)
@@ -111,8 +124,12 @@ function captureDefinition(observation, config, sessionId) {
   }
 }
 
-export function apply(ctx) {
-  const config = readConfig(ctx, DEFAULT_CONFIG)
+/**
+ * @param ctx Plugin context.
+ * @param rawConfig The row's `config` from the profile patch, as DSH passes it.
+ */
+export function apply(ctx, rawConfig) {
+  const config = sanitizeConfig(rawConfig)
   const log = (level, message, error) => {
     try {
       ctx.logger?.[level]?.(message, error)

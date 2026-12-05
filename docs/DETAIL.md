@@ -53,6 +53,15 @@ rubric and never writes files.
 | `agentId` | `dsh` | `agent_id` written into every trace step |
 | `caseIdPrefix` | `dsh` | Prefix for generated `case_id` values |
 
+These are the row's `config` in the plugin's profile patch — the same keys
+`cordis.patch.yml` ships. DSH passes them to `apply(ctx, config)`. A key whose
+value is the wrong type, or an unknown `scope`, falls back to its default rather
+than reaching the scorer, so a typo cannot silently change behaviour. `/eval`
+prints the values actually in force.
+
+The plugin does not write its own configuration: it has no settings page, so
+change a key by editing the row in the profile patch and letting DSH reload it.
+
 ## Scoring
 
 Six deterministic dimensions, mirroring the platform's evaluators:
@@ -82,5 +91,7 @@ There is no LLM judge in this plugin.
 - A timeout is only detected when the tool's error identity mentions it.
 - `steer` runs on the root session only; a delegated subagent reports to its
   parent, and gating it there would create competing gates.
-- Display metadata and the icon were checked as files, not rendered in
-  Plugin Manager.
+- The plugin declares no `Config` schema, so DSH does not validate the row
+  config for it; `sanitizeConfig` does that instead. A settings page would need
+  `@deepseek-ai/schemastery`, which is not resolvable from a profile-installed
+  bundle.
