@@ -1,5 +1,7 @@
 # dsh-agent-eval
 
+**English** | [简体中文](README.zh-CN.md)
+
 A DeepSeek Harness plugin that exports a session as an agent-evaluation
 benchmark case and trace, and scores the current run deterministically.
 
